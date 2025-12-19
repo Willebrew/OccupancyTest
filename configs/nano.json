@@ -1,0 +1,63 @@
+{
+    "model": {
+        "name": "nano",
+        "description": "Ultra-lightweight for edge devices (~1M params)",
+        "in_channels": 3,
+        "num_classes": 17,
+        "with_depth": false,
+        "backbone": {
+            "width_multiplier": 0.5,
+            "depth_multiplier": 0.5,
+            "drop_path_rate": 0.1
+        },
+        "fpn_channels": 64,
+        "head": {
+            "hidden_channels": 32,
+            "coarse_voxel_size": [8, 32, 32],
+            "fine_voxel_size": [16, 64, 64],
+            "depth_range": [0.1, 50.0],
+            "num_depth_bins": 32,
+            "boundary_threshold": 0.3,
+            "refine_boundaries": false
+        }
+    },
+    "training": {
+        "epochs": 80,
+        "batch_size": 16,
+        "learning_rate": 0.002,
+        "weight_decay": 0.01,
+        "optimizer": "adamw",
+        "scheduler": "cosine_warmup",
+        "warmup_epochs": 5,
+        "min_lr": 1e-6,
+        "use_amp": true,
+        "grad_clip": 1.0,
+        "accumulation_steps": 1
+    },
+    "loss": {
+        "occ_weight": 1.0,
+        "sem_weight": 1.0,
+        "dice_weight": 0.5,
+        "depth_weight": 0.0,
+        "coarse_weight": 1.0,
+        "fine_weight": 0.0,
+        "focal_alpha": 0.25,
+        "focal_gamma": 2.0
+    },
+    "data": {
+        "dataset_type": "semantickitti",
+        "image_size": [192, 192],
+        "voxel_size": [8, 32, 32],
+        "num_workers": 4,
+        "augmentation": {
+            "horizontal_flip": true,
+            "color_jitter": true,
+            "random_crop": true,
+            "crop_size": [192, 192]
+        }
+    },
+    "inference": {
+        "default_mode": "fast",
+        "export_format": ["onnx", "tflite"]
+    }
+}

@@ -1,0 +1,63 @@
+{
+    "model": {
+        "name": "base",
+        "description": "Balanced accuracy/speed configuration (~8M params)",
+        "in_channels": 3,
+        "num_classes": 17,
+        "with_depth": false,
+        "backbone": {
+            "width_multiplier": 1.0,
+            "depth_multiplier": 1.0,
+            "drop_path_rate": 0.2
+        },
+        "fpn_channels": 128,
+        "head": {
+            "hidden_channels": 64,
+            "coarse_voxel_size": [16, 64, 64],
+            "fine_voxel_size": [32, 128, 128],
+            "depth_range": [0.1, 50.0],
+            "num_depth_bins": 64,
+            "boundary_threshold": 0.3,
+            "refine_boundaries": true
+        }
+    },
+    "training": {
+        "epochs": 60,
+        "batch_size": 8,
+        "learning_rate": 0.001,
+        "weight_decay": 0.01,
+        "optimizer": "adamw",
+        "scheduler": "cosine_warmup",
+        "warmup_epochs": 5,
+        "min_lr": 1e-6,
+        "use_amp": true,
+        "grad_clip": 1.0,
+        "accumulation_steps": 1
+    },
+    "loss": {
+        "occ_weight": 1.0,
+        "sem_weight": 1.0,
+        "dice_weight": 0.5,
+        "depth_weight": 0.1,
+        "coarse_weight": 0.5,
+        "fine_weight": 1.0,
+        "focal_alpha": 0.25,
+        "focal_gamma": 2.0
+    },
+    "data": {
+        "dataset_type": "semantickitti",
+        "image_size": [256, 256],
+        "voxel_size": [16, 64, 64],
+        "num_workers": 4,
+        "augmentation": {
+            "horizontal_flip": true,
+            "color_jitter": true,
+            "random_crop": true,
+            "crop_size": [256, 256]
+        }
+    },
+    "inference": {
+        "default_mode": "balanced",
+        "export_format": ["onnx", "torchscript"]
+    }
+}

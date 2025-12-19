@@ -1,0 +1,64 @@
+{
+    "model": {
+        "name": "large",
+        "description": "Maximum accuracy configuration (~15M params)",
+        "in_channels": 3,
+        "num_classes": 17,
+        "with_depth": true,
+        "backbone": {
+            "width_multiplier": 1.5,
+            "depth_multiplier": 1.5,
+            "drop_path_rate": 0.3
+        },
+        "fpn_channels": 192,
+        "head": {
+            "hidden_channels": 96,
+            "coarse_voxel_size": [16, 64, 64],
+            "fine_voxel_size": [32, 128, 128],
+            "depth_range": [0.1, 50.0],
+            "num_depth_bins": 80,
+            "boundary_threshold": 0.25,
+            "refine_boundaries": true
+        }
+    },
+    "training": {
+        "epochs": 100,
+        "batch_size": 4,
+        "learning_rate": 0.0005,
+        "weight_decay": 0.01,
+        "optimizer": "adamw",
+        "scheduler": "cosine_warmup",
+        "warmup_epochs": 10,
+        "min_lr": 1e-7,
+        "use_amp": true,
+        "grad_clip": 1.0,
+        "accumulation_steps": 2
+    },
+    "loss": {
+        "occ_weight": 1.0,
+        "sem_weight": 1.0,
+        "dice_weight": 0.5,
+        "depth_weight": 0.2,
+        "coarse_weight": 0.5,
+        "fine_weight": 1.0,
+        "focal_alpha": 0.25,
+        "focal_gamma": 2.0,
+        "boundary_weight": 0.1
+    },
+    "data": {
+        "dataset_type": "semantickitti",
+        "image_size": [320, 320],
+        "voxel_size": [16, 64, 64],
+        "num_workers": 4,
+        "augmentation": {
+            "horizontal_flip": true,
+            "color_jitter": true,
+            "random_crop": true,
+            "crop_size": [320, 320]
+        }
+    },
+    "inference": {
+        "default_mode": "accurate",
+        "export_format": ["onnx", "tensorrt"]
+    }
+}
